@@ -10,6 +10,8 @@ A full-stack newsletter and subscription management system built with React and 
 - 📰 **Newsletter Archive**: Browse and read published newsletters
 - 🔐 **Admin Dashboard**: Secure admin interface for content management
 - ✏️ **Rich Content Editor**: Support for both rich text (WYSIWYG) and Markdown editing
+- 🎨 **Reusable Email Templates**: Save campaign content and branding presets, then reuse them in new newsletters
+- 📱 **Email Previews**: Preview template output at desktop and mobile widths before sending
 - 📱 **Responsive Design**: Works seamlessly on desktop and mobile
 - 🚀 **Modern Tech Stack**: React, Node.js, MongoDB/PostgreSQL, Tailwind CSS
 - 🔒 **Security**: JWT authentication, input validation, rate limiting
@@ -221,7 +223,14 @@ newsletter/
 - `POST /api/newsletters` - Create new newsletter
 - `PUT /api/newsletters/:id` - Update newsletter
 - `DELETE /api/newsletters/:id` - Delete newsletter
+- `GET /api/email-templates` - List saved email templates
+- `POST /api/email-templates` - Save an email template
+- `PUT /api/email-templates/:id` - Update an email template
+- `DELETE /api/email-templates/:id` - Delete an email template
+- `POST /api/email-templates/preview` - Render a sanitized template preview
 - `GET /api/subscriptions/admin/all` - Get all subscriptions
+
+Email template request data includes `name`, `title`, `excerpt`, `content`, `contentType` (`rich` or `markdown`), `rawMarkdown`, and a `branding` object. Branding supports `headerText`, `footerText`, `logoUrl`, `primaryColor`, `backgroundColor`, `unsubscribeText`, and `socialLinks` (an array of `{ "label": "...", "url": "https://..." }`). Colors must be six-digit hex values; logo and social URLs are limited to HTTP(S). The unsubscribe URL is generated per recipient; `unsubscribeText` customizes its visible label. Newsletter campaigns retain a snapshot of their selected branding, so later template edits or deletion do not change existing campaigns.
 
 ## Usage
 
@@ -237,9 +246,10 @@ newsletter/
 3. Manage newsletters (create, edit, delete, publish)
    - **Rich Text Mode**: Use the WYSIWYG editor with formatting toolbar
    - **Markdown Mode**: Write content in Markdown for faster, cleaner editing
-   - **Preview**: Real-time preview of your newsletter content
-4. View subscriber statistics
-5. Send newsletters to subscribers
+   - **Preview**: Check desktop and mobile campaign layouts
+4. Save campaigns as templates, manage saved presets in the Templates tab, and apply them to new campaigns
+5. View subscriber statistics
+6. Send newsletters to subscribers
 
 ### Content Creation Features
 - **Dual Editor Modes**: Switch between rich text and Markdown editing

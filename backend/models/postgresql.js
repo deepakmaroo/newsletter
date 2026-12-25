@@ -97,6 +97,26 @@ const createNewsletterModel = (sequelize) => {
         notEmpty: true
       }
     },
+    contentType: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: 'rich',
+      validate: { isIn: [['rich', 'markdown']] }
+    },
+    rawMarkdown: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+      defaultValue: ''
+    },
+    branding: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: {}
+    },
+    templateId: {
+      type: DataTypes.UUID,
+      allowNull: true
+    },
     excerpt: {
       type: DataTypes.STRING(500),
       allowNull: false,
@@ -192,20 +212,83 @@ const createSubscriptionModel = (sequelize) => {
   });
 };
 
+// Reusable email template model for PostgreSQL
+const createEmailTemplateModel = (sequelize) => {
+  return sequelize.define('EmailTemplate', {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true
+    },
+    name: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+      validate: { notEmpty: true, len: [1, 100] }
+    },
+    title: {
+      type: DataTypes.STRING(200),
+      allowNull: false,
+      defaultValue: ''
+    },
+    excerpt: {
+      type: DataTypes.STRING(200),
+      allowNull: false,
+      defaultValue: ''
+    },
+    content: {
+      type: DataTypes.TEXT,
+      allowNull: false
+    },
+    contentType: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: 'rich',
+      validate: { isIn: [['rich', 'markdown']] }
+    },
+    rawMarkdown: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+      defaultValue: ''
+    },
+    branding: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: {}
+    }
+  }, { timestamps: true });
+};
+
 // Initialize models
-let User, Newsletter, Subscription;
+let User, Newsletter, EmailTemplate, Subscription;
 
 const initializePostgreSQLModels = async () => {
   const sequelize = initializeSequelize();
   
   User = createUserModel(sequelize);
   Newsletter = createNewsletterModel(sequelize);
+  EmailTemplate = createEmailTemplateModel(sequelize);
   Subscription = createSubscriptionModel(sequelize);
 
   // Sync database
   await sequelize.sync({ alter: process.env.NODE_ENV === 'development' });
+
+  // Add new newsletter fields without requiring destructive syncs on production databases.
+  const queryInterface = sequelize.getQueryInterface();
+  const tableName = Newsletter.getTableName();
+  const existingColumns = await queryInterface.describeTable(tableName);
+  const newsletterColumns = {
+    contentType: { type: DataTypes.STRING, allowNull: false, defaultValue: 'rich' },
+    rawMarkdown: { type: DataTypes.TEXT, allowNull: false, defaultValue: '' },
+    branding: { type: DataTypes.JSONB, allowNull: false, defaultValue: {} },
+    templateId: { type: DataTypes.UUID, allowNull: true }
+  };
+  for (const [column, definition] of Object.entries(newsletterColumns)) {
+    if (!existingColumns[column]) {
+      await queryInterface.addColumn(tableName, column, definition);
+    }
+  }
   
-  return { User, Newsletter, Subscription, sequelize };
+  return { User, Newsletter, EmailTemplate, Subscription, sequelize };
 };
 
 module.exports = {

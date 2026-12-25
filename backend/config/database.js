@@ -18,11 +18,12 @@ const connectDB = async () => {
       // Load MongoDB models
       models.User = require('../models/User');
       models.Newsletter = require('../models/Newsletter');
+      models.EmailTemplate = require('../models/EmailTemplate');
       models.Subscription = require('../models/Subscription');
       models.dbType = 'mongodb';
       
     } else if (databaseType === 'postgresql') {
-      const { User, Newsletter, Subscription, sequelize } = await initializePostgreSQLModels();
+      const { User, Newsletter, EmailTemplate, Subscription, sequelize } = await initializePostgreSQLModels();
       dbConnection = sequelize;
       
       await sequelize.authenticate();
@@ -31,6 +32,7 @@ const connectDB = async () => {
       // Load PostgreSQL models
       models.User = User;
       models.Newsletter = Newsletter;
+      models.EmailTemplate = EmailTemplate;
       models.Subscription = Subscription;
       models.dbType = 'postgresql';
       models.sequelize = sequelize;
