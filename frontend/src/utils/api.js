@@ -75,6 +75,41 @@ export const deleteNewsletter = async (id, token) => {
   return response.data;
 };
 
+export const fetchEmailTemplates = async (token) => {
+  const response = await api.get('/email-templates', {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return response.data;
+};
+
+export const createEmailTemplate = async (templateData, token) => {
+  const response = await api.post('/email-templates', templateData, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return response.data;
+};
+
+export const updateEmailTemplate = async (id, templateData, token) => {
+  const response = await api.put(`/email-templates/${id}`, templateData, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return response.data;
+};
+
+export const deleteEmailTemplate = async (id, token) => {
+  const response = await api.delete(`/email-templates/${id}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return response.data;
+};
+
+export const previewEmailTemplate = async (previewData, token) => {
+  const response = await api.post('/email-templates/preview', previewData, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return response.data.html;
+};
+
 export const fetchAllSubscriptions = async (token) => {
   const response = await api.get('/subscriptions/admin/all', {
     headers: { Authorization: `Bearer ${token}` }

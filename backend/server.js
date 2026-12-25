@@ -32,6 +32,7 @@ app.use(express.urlencoded({ extended: true }));
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/newsletters', require('./routes/newsletters'));
+app.use('/api/email-templates', require('./routes/emailTemplates'));
 app.use('/api/subscriptions', require('./routes/subscriptions'));
 app.use('/api/privacy', require('./routes/privacy'));
 

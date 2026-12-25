@@ -103,6 +103,46 @@ class DatabaseAdapter {
     }
   }
 
+  // Email template operations
+  async findAllEmailTemplates() {
+    if (this.models.dbType === 'mongodb') {
+      return await this.models.EmailTemplate.find().sort({ updatedAt: -1 });
+    }
+    return await this.models.EmailTemplate.findAll({ order: [['updatedAt', 'DESC']] });
+  }
+
+  async findEmailTemplateById(id) {
+    if (this.models.dbType === 'mongodb') {
+      return await this.models.EmailTemplate.findById(id);
+    }
+    return await this.models.EmailTemplate.findByPk(id);
+  }
+
+  async createEmailTemplate(templateData) {
+    if (this.models.dbType === 'mongodb') {
+      return await new this.models.EmailTemplate(templateData).save();
+    }
+    return await this.models.EmailTemplate.create(templateData);
+  }
+
+  async updateEmailTemplate(id, updateData) {
+    if (this.models.dbType === 'mongodb') {
+      return await this.models.EmailTemplate.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+    }
+    await this.models.EmailTemplate.update(updateData, { where: { id } });
+    return await this.models.EmailTemplate.findByPk(id);
+  }
+
+  async deleteEmailTemplate(id) {
+    if (this.models.dbType === 'mongodb') {
+      return await this.models.EmailTemplate.findByIdAndDelete(id);
+    }
+    const template = await this.models.EmailTemplate.findByPk(id);
+    if (!template) return null;
+    await template.destroy();
+    return true;
+  }
+
   async findNewsletterByIdForUpdate(id) {
     if (this.models.dbType === 'mongodb') {
       return await this.models.Newsletter.findById(id);
